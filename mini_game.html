@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schlangenspiel</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #f7f7f7;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            height: 100vh;
+        }
+        h1 {
+            margin-bottom: 10px;
+        }
+        #gameCanvas {
+            border: 2px solid #333;
+            background-color: #fff;
+        }
+        #score {
+            margin-top: 10px;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Schlangenspiel</h1>
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+    <div id="score">Punkte: 0</div>
+
+    <script>
+    // Simple Snake game in vanilla JavaScript
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const box = 20; // Grid size
+    let score = 0;
+
+    // Snake represented as an array of coordinates
+    let snake = [];
+    snake[0] = { x: 9 * box, y: 9 * box };
+
+    // Fruit position
+    let fruit = {
+      x: Math.floor(Math.random() * 20) * box,
+      y: Math.floor(Math.random() * 20) * box,
+    };
+
+    // Direction (default to right)
+    let direction = 'RIGHT';
+
+    // Listen for key presses
+    document.addEventListener('keydown', event => {
+      const key = event.key;
+      if ((key === 'ArrowLeft' || key === 'a') && direction !== 'RIGHT') {
+        direction = 'LEFT';
+      } else if ((key === 'ArrowUp' || key === 'w') && direction !== 'DOWN') {
+        direction = 'UP';
+      } else if ((key === 'ArrowRight' || key === 'd') && direction !== 'LEFT') {
+        direction = 'RIGHT';
+      } else if ((key === 'ArrowDown' || key === 's') && direction !== 'UP') {
+        direction = 'DOWN';
+      }
+    });
+
+    function drawGame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw snake
+      for (let i = 0; i < snake.length; i++) {
+        ctx.fillStyle = i === 0 ? '#228B22' : '#32CD32';
+        ctx.fillRect(snake[i].x, snake[i].y, box, box);
+        ctx.strokeStyle = '#fff';
+        ctx.strokeRect(snake[i].x, snake[i].y, box, box);
+      }
+
+      // Draw fruit
+      ctx.fillStyle = '#ff0000';
+      ctx.fillRect(fruit.x, fruit.y, box, box);
+
+      // Current head position
+      let snakeX = snake[0].x;
+      let snakeY = snake[0].y;
+
+      // Update position based on direction
+      if (direction === 'LEFT') snakeX -= box;
+      if (direction === 'UP') snakeY -= box;
+      if (direction === 'RIGHT') snakeX += box;
+      if (direction === 'DOWN') snakeY += box;
+
+      // Check collision with walls
+      if (snakeX < 0 || snakeX >= 20 * box || snakeY < 0 || snakeY >= 20 * box) {
+        return endGame();
+      }
+
+      // Check self collision
+      for (let i = 0; i < snake.length; i++) {
+        if (snakeX === snake[i].x && snakeY === snake[i].y) {
+          return endGame();
+        }
+      }
+
+      // Check fruit collision
+      if (snakeX === fruit.x && snakeY === fruit.y) {
+        score++;
+        document.getElementById('score').textContent = `Punkte: ${score}`;
+        fruit = {
+          x: Math.floor(Math.random() * 20) * box,
+          y: Math.floor(Math.random() * 20) * box,
+        };
+      } else {
+        // Remove tail if no fruit eaten
+        snake.pop();
+      }
+
+      // Add new head
+      const newHead = { x: snakeX, y: snakeY };
+      snake.unshift(newHead);
+    }
+
+    function endGame() {
+      clearInterval(game);
+      alert('Spiel vorbei! Punkte: ' + score);
+    }
+
+    // Main game loop
+    const game = setInterval(drawGame, 100);
+    </script>
+</body>
+</html>
